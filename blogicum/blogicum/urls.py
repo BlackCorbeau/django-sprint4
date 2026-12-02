@@ -20,7 +20,7 @@ urlpatterns = [
         name="registration",
     ),
     path("", include("blog.urls")),
-    path("", include("pages.urls")),
+    path("pages/", include("pages.urls")),
 ]
 
 urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
