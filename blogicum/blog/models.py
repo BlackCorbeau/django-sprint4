@@ -105,16 +105,13 @@ class Post(BaseModel):
 
     def is_visible_to(self, user):
         """Доступна ли публикация указанному пользователю."""
-        if (
+        if user.is_authenticated and user == self.author:
+            return True
+        return (
             self.is_published
             and self.pub_date <= timezone.now()
             and self.category is not None
             and self.category.is_published
-        ):
-            return True
-        return (
-            user.is_authenticated
-            and (user == self.author or user.is_staff)
         )
 
 

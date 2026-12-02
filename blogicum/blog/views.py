@@ -93,7 +93,7 @@ class ProfileView(PostQuerysetMixin, DetailView):
             self.request.user.is_authenticated
             and self.request.user == self.object
         )
-        if not (is_owner or self.request.user.is_staff):
+        if not is_owner:
             posts = posts.published()
         paginator = Paginator(posts, self.paginate_by)
         context["page_obj"] = paginator.get_page(
@@ -159,7 +159,7 @@ class PostCreateView(LoginRequiredMixin, CreateView):
 
 
 class OnlyAuthorMixin:
-    """Пропускает только автора материала (или администратора)."""
+    """Пропускает только автора материала."""
 
     denied_redirect_url = None
 
@@ -167,10 +167,7 @@ class OnlyAuthorMixin:
         if not request.user.is_authenticated:
             return super().dispatch(request, *args, **kwargs)
         self.object = self.get_object()
-        if (
-            self.object.author != request.user
-            and not request.user.is_staff
-        ):
+        if self.object.author != request.user:
             return redirect(self.get_denied_redirect_url())
         return super().dispatch(request, *args, **kwargs)
 
