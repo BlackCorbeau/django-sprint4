@@ -212,6 +212,7 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
 
     model = Comment
     form_class = CommentForm
+    template_name = "blog/detail.html"
     http_method_names = ["post", "options"]
 
     def dispatch(self, request, *args, **kwargs):
@@ -219,6 +220,14 @@ class CommentCreateView(LoginRequiredMixin, CreateView):
         if not self.post_object.is_visible_to(request.user):
             raise Http404
         return super().dispatch(request, *args, **kwargs)
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+        context["post"] = self.post_object
+        context["comments"] = self.post_object.comments.select_related(
+            "author"
+        ).order_by("created_at")
+        return context
 
     def form_valid(self, form):
         form.instance.post = self.post_object
