@@ -14,7 +14,12 @@ from django.views.generic import (
     UpdateView,
 )
 
-from blog.forms import CommentForm, PostForm, RegistrationForm
+from blog.forms import (
+    CommentForm,
+    PostForm,
+    ProfileForm,
+    RegistrationForm,
+)
 from blog.models import Category, Comment, Post
 
 User = get_user_model()
@@ -72,7 +77,9 @@ class CategoryPostsView(PostQuerysetMixin, ListView):
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
-        context["category"] = self.get_category()
+        if not hasattr(self, "category"):
+            self.category = self.get_category()
+        context["category"] = self.category
         return context
 
 
@@ -106,7 +113,7 @@ class ProfileUpdateView(LoginRequiredMixin, UpdateView):
     """Редактирование собственного профиля."""
 
     model = User
-    fields = ("first_name", "last_name", "username", "email")
+    form_class = ProfileForm
     template_name = "blog/user.html"
 
     def get_object(self, queryset=None):
